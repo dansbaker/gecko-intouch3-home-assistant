@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      aws-runtime:
+        patterns:
+          - "awscrt"
+          - "awsiotsdk"
     open-pull-requests-limit: 3
   - package-ecosystem: github-actions
     directory: /
