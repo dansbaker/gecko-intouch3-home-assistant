@@ -13,6 +13,8 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_entry_oauth2_flow, config_validation as cv, device_registry as dr, entity_registry as er
 
 
+from homeassistant.helpers import issue_registry as ir
+from .aws_compat import AwsCrtCompatibilityError
 from .migration import async_transfer_legacy_entry
 from .api import OAuthGeckoApi
 from .oauth_implementation import GeckoPKCEOAuth2Implementation
@@ -158,9 +160,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         await _setup_vessels_and_gecko_clients(hass, entry)
         await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+        ir.async_delete_issue(hass, DOMAIN, "aws_runtime_restart")
     except ConfigEntryAuthFailed:
         await _async_cleanup_runtime(hass, entry)
         raise
+    except AwsCrtCompatibilityError as err:
+        await _async_cleanup_runtime(hass, entry)
+        ir.async_create_issue(
+            hass, DOMAIN, "aws_runtime_restart", is_fixable=False,
+            severity=ir.IssueSeverity.ERROR, translation_key="aws_runtime_restart",
+        )
+        raise ConfigEntryNotReady(str(err)) from err
     except (OSError, ClientError) as err:
         await _async_cleanup_runtime(hass, entry)
         raise ConfigEntryNotReady("Unable to connect to Gecko") from err

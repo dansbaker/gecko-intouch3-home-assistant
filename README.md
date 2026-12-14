@@ -81,6 +81,11 @@ Own extra pumps, RGB lighting, Waterlab or another configuration? [Download diag
 
 ## Troubleshooting and contributions
 
+### AWS runtime after an update
+
+If setup reports `ExponentialBackoffJitterMode` or an inconsistent AWS runtime after updating, perform **another full Home Assistant restart**, rather than reloading Gecko. The first startup may install the new dependency while older modules remain loaded. This is a possible upgrade-state problem, not proof of a spa or cloud API failure. If a full restart does not help, include the setup traceback and other integrations using AWS libraries in a bug report. Do not delete your spa configuration or bypass the native-runtime guard; a Core rebuild is not normally required.
+
+
 If data stops updating, check the spa in the Gecko app and inspect the gateway/vessel connection entities. A pump running for filtration or heating can remain on after a manual off request; the integration preserves automatic-demand protection. Two-speed pumps parked at high speed can start at low first and wait for a device report before requesting high.
 
 Downloaded diagnostics include anonymous vessel labels, connection health, pump counts and speed limits, lighting capabilities, and thermostat readings. They exclude account/device identifiers, names, credentials, URLs and raw cloud payloads. These snapshots help diagnose spa configurations that maintainers do not own, including additional pumps. Waterlab diagnostics include reading types, allowlisted units/source/status, and valid measurement timestamps and ages. Unknown free-text metadata is withheld.

@@ -172,7 +172,7 @@ def network(monkeypatch) -> FakeNetwork:
     from custom_components.gecko_intouch3 import connection_manager
 
     fake = FakeNetwork()
-    monkeypatch.setattr(connection_manager, "MqttTransporter", FakeTransporter)
+    monkeypatch.setattr(connection_manager, "_create_mqtt_transporter", FakeTransporter)
     monkeypatch.setattr(connection_manager, "GeckoIotClient", fake.make_client)
     monkeypatch.setattr(connection_manager, "ensure_aws_crt_compatible", lambda: None)
     monkeypatch.setattr(connection_manager, "RECONNECT_DELAY", 0)

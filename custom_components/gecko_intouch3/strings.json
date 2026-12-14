@@ -235,5 +235,11 @@
     "invalid_temperature": {
       "message": "The temperature must be a finite number within the limits reported by the spa."
     }
+  },
+  "issues": {
+    "aws_runtime_restart": {
+      "title": "Restart Home Assistant to finish updating Gecko",
+      "description": "Gecko could not load a compatible AWS runtime. After an AWS dependency update, older modules may remain loaded during the first startup. Perform another full Home Assistant restart, rather than reloading Gecko. If the problem persists, check the setup logs and other integrations for conflicting AWS requirements. Do not remove your spa or bypass the compatibility guard. A Core rebuild is not normally needed."
+    }
   }
 }

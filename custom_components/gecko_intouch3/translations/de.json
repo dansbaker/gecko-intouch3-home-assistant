@@ -10,5 +10,11 @@
         }
       }
     }
+  },
+  "issues": {
+    "aws_runtime_restart": {
+      "title": "Home Assistant neu starten, um das Gecko-Update abzuschließen",
+      "description": "Gecko konnte keine kompatible AWS-Laufzeit laden. Nach einem AWS-Abhängigkeitsupdate können beim ersten Start noch ältere Module geladen sein. Starten Sie Home Assistant erneut vollständig, statt nur Gecko neu zu laden. Prüfen Sie bei anhaltenden Problemen die Einrichtungsprotokolle und andere Integrationen auf widersprüchliche AWS-Anforderungen. Entfernen Sie Ihr Spa nicht und umgehen Sie die Kompatibilitätsprüfung nicht. Ein Core-Neuaufbau ist normalerweise nicht erforderlich."
+    }
   }
 }
