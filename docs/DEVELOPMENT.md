@@ -122,6 +122,8 @@ full suite and uploads resolved requirements and package versions even on failur
 If the matching harness is unavailable, the check fails rather than silently
 testing an older HA release. Ordinary/release CI pins the official harness to
 2026.12.3 (which requires HA 2026.12.3). Upgrade those pins together.
+The official `bluetooth` extra supplies compatible dependency versions for the
+framework Bluetooth fixtures; Gecko itself does not use Bluetooth.
 
 The old `pytest-homeassistant-custom-component` package is retired; do not install
 it alongside `pytest-homeassistant`. The official pytest plugin loads automatically.

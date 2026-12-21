@@ -29,7 +29,7 @@ jobs:
           with urlopen(f'https://pypi.org/pypi/pytest-homeassistant/{stable}/json', timeout=30) as response:
               harness = json.load(response)['info']
           assert f'homeassistant=={stable}' in harness['requires_dist']
-          requirements = [f"pytest-homeassistant=={stable}"]
+          requirements = [f"pytest-homeassistant[bluetooth]=={stable}"]
           manifest = json.loads(Path('custom_components/gecko_intouch3/manifest.json').read_text())
           requirements.extend(manifest['requirements'])
           Path('compatibility-requirements.txt').write_text('\n'.join(requirements) + '\n')
