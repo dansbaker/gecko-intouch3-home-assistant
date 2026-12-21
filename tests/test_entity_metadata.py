@@ -201,7 +201,9 @@ async def test_user_entity_id_and_name_survive_metadata_upgrade(hass, account, c
     try:
         item = registry.async_get(original_id)
         assert item.name == "My heating override"
-        assert hass.states.get(original_id).name == "My heating override"
+        # Current HA treats this override as the entity-name part and composes
+        # friendly_name with the device. The user override itself must survive.
+        assert hass.states.get(original_id).name == "Spa My heating override"
         assert item.unique_id == f"{account.entry_id}_spa_heating"
         assert item.has_entity_name
     finally:
