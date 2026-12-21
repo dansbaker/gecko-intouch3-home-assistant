@@ -4,7 +4,7 @@ import logging
 from unittest.mock import Mock
 
 from homeassistant.helpers.entity_component import EntityComponent
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.gecko_intouch3.connection_manager import async_get_connection_manager
 from custom_components.gecko_intouch3.coordinator import GeckoVesselCoordinator

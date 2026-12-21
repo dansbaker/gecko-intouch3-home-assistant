@@ -9,7 +9,7 @@ from homeassistant.components.application_credentials import (
 )
 from homeassistant.helpers import config_entry_oauth2_flow
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 from yarl import URL
 
 from custom_components.gecko_intouch3.application_credentials import (

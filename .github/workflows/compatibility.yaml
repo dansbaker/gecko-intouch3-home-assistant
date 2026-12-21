@@ -1,19 +1,19 @@
-name: Latest available HA test harness compatibility
+name: Latest Home Assistant compatibility
 on:
   schedule:
-    - cron: "23 6 * * 1"
+    - cron: "23 6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  latest-harness:
+  latest-stable:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: Resolve latest available harness and report its HA target
+      - name: Resolve latest stable HA and require its matching official harness
         run: |
           python - <<'PYTHON'
           import json
@@ -23,30 +23,27 @@ jobs:
           def metadata(name):
               with urlopen(f'https://pypi.org/pypi/{name}/json', timeout=30) as response:
                   return json.load(response)['info']
-          harness = metadata('pytest-homeassistant-custom-component')
           stable = metadata('homeassistant')['version']
-          target = next(r.split('==', 1)[1] for r in harness['requires_dist'] if r.startswith('homeassistant=='))
-          requirements = [f"pytest-homeassistant-custom-component=={harness['version']}"]
-          # 0.13.375's Bluetooth fixture requires this removed helper.
-          # Do not carry this workaround forward into a newer harness.
-          if harness['version'] == '0.13.375':
-              requirements.append('habluetooth==9.0.0')
+          # Never silently test an older HA release when the matching package
+          # is missing: fail this compatibility check instead.
+          with urlopen(f'https://pypi.org/pypi/pytest-homeassistant/{stable}/json', timeout=30) as response:
+              harness = json.load(response)['info']
+          assert f'homeassistant=={stable}' in harness['requires_dist']
+          requirements = [f"pytest-homeassistant=={stable}"]
           manifest = json.loads(Path('custom_components/gecko_intouch3/manifest.json').read_text())
           requirements.extend(manifest['requirements'])
           Path('compatibility-requirements.txt').write_text('\n'.join(requirements) + '\n')
-          summary = f"Harness {harness['version']} tests HA {target}; latest stable HA is {stable}."
+          summary = f"Testing latest stable HA {stable} with official pytest-homeassistant {stable}."
           print(summary)
-          if target != stable:
-              print('::notice::The available harness lags latest stable HA; this run does not validate latest stable HA.')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
               print(summary, file=output)
           PYTHON
-      - name: Install latest available harness and matching protocol dependencies
+      - name: Install latest stable official harness and matching protocol dependencies
         run: |
           pip install -r compatibility-requirements.txt
           pip check
           pip freeze > compatibility-versions.txt
-      - name: Run full suite against the harness-supported HA version
+      - name: Run full suite against latest stable HA
         run: python -m pytest
       - uses: actions/upload-artifact@v7
         if: always()

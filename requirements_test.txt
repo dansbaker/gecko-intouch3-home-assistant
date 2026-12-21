@@ -1,6 +1,5 @@
-# Home Assistant 2026.10.4 and its test harness.
-pytest-homeassistant-custom-component==0.13.375
-# This harness patches recover_adapter, removed in habluetooth 10.
-habluetooth==9.0.0
+# Official test package and its matching Home Assistant release.
+pytest-homeassistant==2026.12.3
+pytest-cov==7.1.0
 awscrt==0.38.3
 awsiotsdk==1.31.2

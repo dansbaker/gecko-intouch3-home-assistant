@@ -11,7 +11,7 @@ from aiohttp import ClientResponseError
 from homeassistant.components.climate import HVACAction
 from homeassistant.components.light import ColorMode
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.gecko_intouch3.api import OAuthGeckoApi
 from custom_components.gecko_intouch3.climate import GeckoClimate

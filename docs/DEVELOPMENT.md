@@ -116,9 +116,17 @@ not a claim of >95% coverage. New top-level HA modules must be assigned a target
 Ruff currently checks syntax/name errors across the repository; expand style
 rules separately from inherited-code cleanups.
 
-Weekly scheduled and manual compatibility CI resolves the latest stable HA and
-custom-integration test harness, runs the full suite, and uploads resolved package
-versions even on failure. The ordinary/release CI retains pinned dependencies.
+Daily scheduled and manual compatibility CI resolves the latest stable HA and
+requires the exact matching official `pytest-homeassistant` package. It runs the
+full suite and uploads resolved requirements and package versions even on failure.
+If the matching harness is unavailable, the check fails rather than silently
+testing an older HA release. Ordinary/release CI pins the official harness to
+2026.12.3 (which requires HA 2026.12.3). Upgrade those pins together.
+
+The old `pytest-homeassistant-custom-component` package is retired; do not install
+it alongside `pytest-homeassistant`. The official pytest plugin loads automatically.
+Test helper imports use `pytest_homeassistant`, and the standalone respx plugin
+is disabled so HA can install its httpx alias before respx is imported.
 Dependabot proposes weekly pip and Actions updates for human review. No automatic
 merge, deployment or publication is enabled by compatibility checks.
 

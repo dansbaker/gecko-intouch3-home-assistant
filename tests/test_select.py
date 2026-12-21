@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 import pytest
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_component import DATA_INSTANCES
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.gecko_intouch3.gecko_iot_client.models.operation_mode import OperationMode
 from custom_components.gecko_intouch3.gecko_iot_client.models.operation_mode_controller import (

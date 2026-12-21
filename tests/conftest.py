@@ -16,14 +16,13 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.gecko_intouch3.gecko_iot_client.models.events import EventChannel
 from custom_components.gecko_intouch3.gecko_iot_client.models.zone_parser import (
     ZoneConfigurationParser,
 )
 
-pytest_plugins = "pytest_homeassistant_custom_component"
 
 MONITOR_ID = "123456789"
 
