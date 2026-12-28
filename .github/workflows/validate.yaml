@@ -14,7 +14,22 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
 
+      # HACS downloads hacs.json from raw.githubusercontent.com rather than
+      # reading the checkout. A newly created PR merge ref may not be available
+      # there immediately. Retry once; persistent validation errors still fail.
       - name: HACS validation
+        id: hacs
+        continue-on-error: true
+        uses: hacs/action@main
+        with:
+          category: integration
+
+      - name: Allow raw GitHub ref propagation
+        if: steps.hacs.outcome == 'failure'
+        run: sleep 15
+
+      - name: Retry HACS validation
+        if: steps.hacs.outcome == 'failure'
         uses: hacs/action@main
         with:
           category: integration

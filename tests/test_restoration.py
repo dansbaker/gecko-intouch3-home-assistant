@@ -236,15 +236,27 @@ async def test_two_speed_start_waits_for_report_before_high(hass, controls):
     coord,entry,zones,published=controls({'flow':{'1':{'speed':{'minimum':50,'maximum':100,'stepIncrement':50}}}}, {'flow':{'1':{'active':False,'speed':100}}})
     zone=zones[ZoneType.FLOW_ZONE][0]
     fan=GeckoFan(coord,entry,zone);fan.hass=hass
-    task=asyncio.create_task(fan.async_set_percentage(100))
-    await hass.async_block_till_done()
-    assert published[-1][2]['speed'] == 50
-    assert not task.done()
-    # Optimistic local state from publishing must not confirm startup.
-    coord.async_update_listeners()
-    await asyncio.sleep(0)
-    assert not task.done()
-    zone.update_from_state({'active':True,'speed':50})
-    coord.async_update_listeners()
-    await task
-    assert [message[2]['speed'] for message in published] == [50,100]
+    published_low = asyncio.Event()
+    # The command runs in an executor: wait for its observable result rather
+    # than assuming HA's task drain also drains executor work.
+    def publish(typ, identifier, data):
+        published.append((typ, identifier, data))
+        hass.loop.call_soon_threadsafe(published_low.set)
+    zone.set_publish_callback(publish)
+    task = asyncio.create_task(fan.async_set_percentage(100))
+    try:
+        async with asyncio.timeout(10):
+            await published_low.wait()
+        assert published[-1][2]['speed'] == 50
+        assert not task.done()
+        coord.async_update_listeners()
+        await asyncio.sleep(0)
+        assert not task.done()
+        zone.update_from_state({'active': True, 'speed': 50})
+        coord.async_update_listeners()
+        async with asyncio.timeout(10):
+            await task
+        assert [message[2]['speed'] for message in published] == [50, 100]
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
