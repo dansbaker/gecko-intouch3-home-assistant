@@ -78,3 +78,9 @@ Maintainers can turn reviewed reports into regression fixtures following
 [DEVICE_FIXTURES.md](DEVICE_FIXTURES.md). Contributor attribution and owner-tested
 status belong in the compatibility table only after review; a snapshot alone is
 not a hardware certification.
+
+### Waterlab reading source investigations (4.2.0+)
+
+If HA shows an old manual pH reading while the app shows a newer probe value, download diagnostics before and after the next natural app update. Wait at least five minutes for the integration's cloud poll. Include the entity's displayed name/value and attributes, the app's manual versus measured labels and measurement times, and your timezone. Crop screenshots to remove names, identifiers and unrelated information.
+
+For debug evidence, enable debug logging from the Gecko integration menu, leave it running for 10–15 minutes across a natural update, then disable it to download the log. Share lines containing `Gecko Waterlab diagnostic:` and the two diagnostics JSON files. Candidate metadata includes collection and selection flags without measurement values or raw payloads. Review all files before attaching them to your existing issue; other log lines may contain private details. Do not change calibration or dose chemicals for this investigation.

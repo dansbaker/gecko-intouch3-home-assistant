@@ -117,3 +117,14 @@ async def test_poll_timer_is_independent_of_mqtt_and_registered_for_unload(hass,
         timer.call_args.args[1](None)
         await tasks[-1]
         assert api.async_get_vessel_detail.await_count == 2
+
+
+def test_candidate_diagnostics_exposes_precedence_without_private_data():
+    from custom_components.gecko_intouch3.gecko_iot_client.helpers.waterlab import candidate_diagnostics
+    payload = {"readings": {"ph": {"value": 7.62, "source": "monitor", "title": "PRIVATE"}}, "computedReadings": {"ph": {"value": 7.1, "source": "manual"}}, "status": {"readings": {"ph": {"value": "PRIVATE", "source": "PRIVATE"}}}}
+    rows = candidate_diagnostics(payload)
+    assert [r["selected"] for r in rows] == [False, True, False]
+    assert rows[1]["collection"] == "root.computedReadings"
+    assert "PRIVATE" not in str(rows)
+    assert "7.62" not in str(rows)
+    assert candidate_diagnostics(None) == []

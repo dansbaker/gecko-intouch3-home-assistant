@@ -97,6 +97,7 @@ class GeckoVesselCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._fresh_broker_url = None
         self._fresh_broker_at = 0.0
         self.waterlab_readings = {}
+        self.waterlab_candidates = []
         self.waterlab_available = False
         self.waterlab_last_success = None
         self._waterlab_next_poll = 0.0
@@ -160,7 +161,7 @@ class GeckoVesselCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         from datetime import datetime, timezone
         from aiohttp import ClientError, ClientResponseError
         from homeassistant.exceptions import ConfigEntryAuthFailed
-        from .gecko_iot_client.helpers.waterlab import extract_readings
+        from .gecko_iot_client.helpers.waterlab import extract_readings, candidate_diagnostics
 
         now = self.hass.loop.time()
         if self._waterlab_poll_disabled or now < self._waterlab_next_poll:
@@ -174,7 +175,9 @@ class GeckoVesselCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 detail = await entry.runtime_data.api_client.async_get_vessel_detail(
                     str(entry.data["account_id"]), str(self.vessel_id)
                 )
+            self.waterlab_candidates = candidate_diagnostics(detail)
             self.waterlab_readings = extract_readings(detail)
+            _LOGGER.debug("Gecko Waterlab diagnostic: candidates=%s selected=%s", self.waterlab_candidates, sorted(self.waterlab_readings))
             self.waterlab_available = True
             self.waterlab_last_success = datetime.now(timezone.utc).isoformat()
         except ConfigEntryAuthFailed:

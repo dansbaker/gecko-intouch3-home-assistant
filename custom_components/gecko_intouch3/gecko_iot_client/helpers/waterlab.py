@@ -175,3 +175,31 @@ def reading_diagnostics(readings: dict, now=None) -> list[dict]:
                 item[field] = value if value in choices else "unrecognized"
         result.append(item)
     return result
+
+
+def candidate_diagnostics(payload: Any) -> list[dict]:
+    """Describe competing modeled readings without values or private fields."""
+    if not isinstance(payload, dict):
+        return []
+    status = payload.get("status")
+    status = status if isinstance(status, dict) else {}
+    result = []
+    for root_name, root in (("root", payload), ("status", status)):
+        for collection in ("readings", "monitorReadings", "reportReadings", "computedReadings"):
+            records = root.get(collection)
+            if not isinstance(records, dict):
+                continue
+            for kind in sorted(READING_TYPES):
+                record = records.get(kind)
+                if not isinstance(record, dict):
+                    continue
+                valid = _number(record.get("value")) is not None
+                if kind == "ph" and valid:
+                    valid = 0 <= record["value"] <= 14
+                metadata = reading_diagnostics({kind: record})[0]
+                result.append({**metadata, "collection": f"{root_name}.{collection}", "valid_value": valid, "selected": False})
+    for kind in READING_TYPES:
+        matches = [r for r in result if r["type"] == kind and r["valid_value"]]
+        if matches:
+            matches[-1]["selected"] = True
+    return result

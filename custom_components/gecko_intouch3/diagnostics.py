@@ -59,6 +59,7 @@ async def async_get_config_entry_diagnostics(
                     "available": coordinator.waterlab_available,
                     "polling_disabled": coordinator._waterlab_poll_disabled,
                     "reading_count": len(coordinator.waterlab_readings),
+                    "candidates": coordinator.waterlab_candidates,
                     "readings": reading_diagnostics(coordinator.waterlab_readings),
                 },
             }
