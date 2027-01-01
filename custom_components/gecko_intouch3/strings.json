@@ -181,6 +181,9 @@
       },
       "zone_heating": {
         "name": "{zone_name} Heating"
+      },
+      "cover": {
+        "name": "Cover {sensor_id}"
       }
     },
     "fan": {

@@ -24,10 +24,12 @@ from .const import DOMAIN
 from .coordinator import GeckoVesselCoordinator
 from .entity import GeckoEntityAvailabilityMixin, GeckoZoneEntityMixin
 from .gecko_iot_client.helpers.telemetry import (
+    get_cover_sensor_states,
     get_flow_initiators,
     get_flow_manual_demand_reason,
     get_flow_runtime_state,
     is_checkflow_active,
+    is_cover_open,
     is_filtration_flow_active,
     is_manual_flow_demand,
 )
@@ -94,17 +96,25 @@ async def async_setup_entry(
 
     added_eco_zone_ids: dict[str, set[str]] = {}
     added_heating_zone_ids: dict[str, set[str]] = {}
+    added_cover_sensor_ids: dict[str, set[str]] = {}
 
     @callback
     def discover_new_binary_sensor_entities(
         coordinator: GeckoVesselCoordinator,
     ) -> None:
-        """Discover binary sensors that depend on temperature zones."""
+        """Discover binary sensors that depend on reported zones or sensors."""
         vessel_key = f"{coordinator.entry_id}_{coordinator.vessel_id}"
         added_eco_zone_ids.setdefault(vessel_key, set())
         added_heating_zone_ids.setdefault(vessel_key, set())
+        added_cover_sensor_ids.setdefault(vessel_key, set())
 
         new_entities: list[BinarySensorEntity] = []
+        # A cover sensor is only known once the spa reports it, which can be
+        # after setup; spas without one never get the entity.
+        for sensor_id in get_cover_sensor_states(coordinator.get_spa_state()):
+            if sensor_id not in added_cover_sensor_ids[vessel_key]:
+                new_entities.append(GeckoCoverBinarySensor(coordinator, sensor_id))
+                added_cover_sensor_ids[vessel_key].add(sensor_id)
         for zone in coordinator.get_zones_by_type(ZoneType.TEMPERATURE_CONTROL_ZONE):
             zone_id = str(zone.id)
             if not isinstance(zone, TemperatureControlZone):
@@ -386,6 +396,60 @@ class GeckoSpaInUseBinarySensor(
             "flow_manual_reason_by_zone_id": self._flow_manual_reason_by_zone_id,
             "raw_flow_state_by_zone_id": self._raw_flow_state_by_zone_id,
         }
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Handle updated data from the coordinator."""
+        self._update_state()
+        self.async_write_ha_state()
+
+
+class GeckoCoverBinarySensor(
+    GeckoEntityAvailabilityMixin,
+    CoordinatorEntity[GeckoVesselCoordinator],
+    BinarySensorEntity,
+):
+    """Binary sensor for a spa cover sensor: on means the cover is open."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "cover"
+    _attr_device_class = BinarySensorDeviceClass.OPENING
+
+    def __init__(
+        self,
+        coordinator: GeckoVesselCoordinator,
+        sensor_id: str,
+    ) -> None:
+        """Initialize the cover binary sensor."""
+        super().__init__(coordinator)
+        self._sensor_id = sensor_id
+        vessel_id_name = _vessel_object_id(coordinator)
+        self._attr_translation_placeholders = {"sensor_id": sensor_id}
+        self._attr_unique_id = (
+            f"{coordinator.entry_id}_{coordinator.vessel_id}_cover_{sensor_id}"
+        )
+        self.entity_id = f"binary_sensor.{vessel_id_name}_cover_{slugify(sensor_id)}"
+        self._attr_device_info = dr.DeviceInfo(
+            identifiers={(DOMAIN, str(coordinator.vessel_id))},
+        )
+        self._attr_available = False
+        self._reported_state: str | None = None
+        self._update_state()
+
+    def _update_state(self) -> None:
+        """Read the reported cover text; a report without it keeps the last one."""
+        reported = get_cover_sensor_states(self.coordinator.get_spa_state()).get(
+            self._sensor_id
+        )
+        if reported is None:
+            return
+        self._reported_state = reported
+        self._attr_is_on = is_cover_open(reported)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose the spa's own text so unrecognized values stay visible."""
+        return {"reported_state": self._reported_state}
 
     @callback
     def _handle_coordinator_update(self) -> None:

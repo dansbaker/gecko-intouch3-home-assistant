@@ -830,3 +830,32 @@ def derive_flow_percentage(zone: Any) -> int:
         index = min(range(len(steps)), key=lambda index: abs(steps[index] - speed))
         return round(100 * (index + 1) / len(steps))
     return max(0, min(100, round(speed)))
+
+
+COVER_CLOSED = "CLOSED"
+
+
+def get_cover_sensor_states(spa_state: dict[str, Any] | None) -> dict[str, str]:
+    """Return the reported text of each cover sensor, keyed by sensor id.
+
+    A spa with a cover sensor can report it at ``sensors_.cover.<id>`` as
+    text, ``CLOSED`` when the cover is shut. A report without that field
+    yields an empty mapping.
+    """
+    reported, _path = _reported_shadow_state(spa_state)
+    sensors = reported.get("sensors_")
+    if not isinstance(sensors, dict):
+        return {}
+    covers = sensors.get("cover")
+    if not isinstance(covers, dict):
+        return {}
+    return {
+        str(sensor_id): value
+        for sensor_id, value in covers.items()
+        if isinstance(value, str) and value.strip()
+    }
+
+
+def is_cover_open(reported_text: str) -> bool:
+    """Treat every reported value other than ``CLOSED`` as an open cover."""
+    return reported_text.strip().upper() != COVER_CLOSED
