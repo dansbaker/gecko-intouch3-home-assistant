@@ -14,6 +14,7 @@ I'm one person and I own exactly one spa. It's a pretty basic one at that. Some 
 - Temperature control, current/target temperature sensors, heating and heat pump status, eco state, and watercare presets.
 - Pump/blower control using the reported speed configuration. Physical running state remains visible, with separate manual, filtration and flow-check telemetry.
 - RGB, brightness and effects on lights that report those capabilities; on/off control for simpler lighting zones.
+- Read-only cover sensor (open/closed) on spas that report one.
 - Connection health, RF/firmware telemetry, diagnostics and stable entity discovery.
 - Read-only Waterlab chemistry readings from Gecko's cloud: pH, ORP and supported additional readings when supplied by your account/device.
 - One repository and one installation: the IoT client ships inside the integration.
